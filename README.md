@@ -52,10 +52,14 @@ A new source is added as another `sources/<name>/` folder with its own
 | `path` | Path in this repository. |
 | `sha256`, `size` | SHA-256 and byte length of the file. |
 | `source` | `repository`, `commit` and `path` of the file in its source. |
-| `format` | `docx`, `dotx` or `odt`, from the file extension. |
-| `container` | `zip` for a readable ZIP package, `ole` for an OLE compound file, `other` for anything else (empty, truncated or deliberately corrupt files). |
+| `format` | `docx`, `dotx` or `odt` from the file extension, or `flat-opc` for a flat-OPC Word package (`.xml` or `.fopc`). |
+| `container` | `zip` for a readable ZIP package, `ole` for an OLE compound file, `xml` for a flat-OPC package, `other` for anything else (empty, truncated or deliberately corrupt files). |
 | `encrypted` | `true` when an OLE compound file carries an `EncryptedPackage` stream (an encrypted Office document). |
-| `mainPart` | For a ZIP package, the main document part's `name` and `contentType`, read from `_rels/.rels` and `[Content_Types].xml`; `null` when there is none. |
+| `mainPart` | The main document part's `name` and `contentType`: for a ZIP package read from `_rels/.rels` and `[Content_Types].xml`, for a flat-OPC package from its `/_rels/.rels` part and that part's `pkg:contentType`; `null` when there is none. |
+
+A flat-OPC file is a whole Word package written out as a single XML file:
+each part that a `.docx` would hold as a ZIP member appears as one
+`pkg:part` element, with XML parts inline and binary parts in base64.
 
 Some files are damaged or encrypted on purpose, because the source uses them to
 test how a reader refuses them. They are kept and marked by `container`,
@@ -73,11 +77,11 @@ code. The two counts add up to the source's `fileCount` in `source.json`.
 
 | Reason code | Rule |
 |---|---|
-| `format-not-read` | The extension is not `.docx`, `.dotx` or `.odt`. |
+| `format-not-read` | The file is not a `.docx`, `.dotx` or `.odt`, nor a `.xml` or `.fopc` flat-OPC package whose main part is a Word document or template. Files that declare a DTD or entities are not parsed and stay here. |
 | `macro-enabled` | `.docm` or `.dotm`, or a package with a `vbaProject.bin` member or a macro-enabled main content type. |
 | `virus-sample` | The name contains `virus` or `eicar`, or the bytes contain the EICAR test string. |
 | `embedded-fonts` | The package has members under `word/fonts/` (or `Fonts/` in an ODT) or any `.odttf` member. A font carries its own licence. |
-| `expansion-ratio` | Declared uncompressed size over 200 MB, or over 50 MB at more than 200 times the stored size. |
+| `expansion-ratio` | A ZIP package whose declared uncompressed size is over 200 MB, or over 50 MB at more than 200 times the stored size. |
 | `personal-data` | The file's content is personal data and nothing else. |
 | `third-party-content` | The file sits in a source folder named Customers, or is on the short list of documents written by a third party. |
 | `too-large` | Over 25 MB. |

@@ -13,6 +13,7 @@ script reads bytes only: it never extracts archives to disk and never runs
 anything from the documents. Standard library only.
 """
 
+import base64
 import hashlib
 import io
 import json
@@ -105,6 +106,53 @@ def main_part(zf):
 
 
 THIRD_PARTY_FOLDER = "Customers"
+FLAT_OPC_EXTS = ("xml", "fopc")
+FLAT_OPC_NS = "http://schemas.microsoft.com/office/2006/xmlPackage"
+FLAT_OPC_MAX_PARSE = 64 * 1024 * 1024
+WORD_MAIN_TYPES = (
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml",
+)
+
+
+def flat_opc_parts(data):
+    """Return (parts, main_part) for a flat-OPC Word package, or None when the
+    bytes are not one. parts is a list of (name, contentType, decoded bytes or
+    None). Files that declare a DTD or entities are never parsed."""
+    if len(data) > FLAT_OPC_MAX_PARSE or b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+        return None
+    try:
+        root = ET.fromstring(data)
+    except Exception:
+        return None
+    if root.tag != "{%s}package" % FLAT_OPC_NS:
+        return None
+    q = lambda n: "{%s}%s" % (FLAT_OPC_NS, n)
+    parts, types, target = [], {}, None
+    for part in root.iter(q("part")):
+        name = part.get(q("name")) or ""
+        ctype = part.get(q("contentType"))
+        types[name.lower()] = ctype
+        body = None
+        bin_el = part.find(q("binaryData"))
+        if bin_el is not None:
+            try:
+                body = base64.b64decode("".join((bin_el.text or "").split()))
+            except Exception:
+                body = None
+        parts.append((name, ctype, body))
+        if name == "/_rels/.rels" and target is None:
+            xml_el = part.find(q("xmlData"))
+            if xml_el is not None:
+                for rel in xml_el.iter():
+                    if _local(rel.tag) == "Relationship" and (rel.get("Type") or "").endswith(OFFICE_DOC_REL_SUFFIX):
+                        target = rel.get("Target")
+                        break
+    main = None
+    if target:
+        name = "/" + target.lstrip("/")
+        main = {"name": name, "contentType": types.get(name.lower())}
+    return parts, main
 
 
 def path_problems(rel_path, listed):
@@ -126,6 +174,8 @@ def inspect_bytes(rel_path, data, listed=None):
     base = os.path.basename(rel_path).lower()
     if ext in ("docm", "dotm"):
         problems.add("macro-enabled")
+    elif ext in FLAT_OPC_EXTS:
+        return _inspect_flat_opc(data, base, problems)
     elif ext not in STORED_FORMATS:
         problems.add("format-not-read")
     if "virus" in base or "eicar" in base or EICAR in data:
@@ -164,6 +214,38 @@ def inspect_bytes(rel_path, data, listed=None):
             ctype = (facts["mainPart"] or {}).get("contentType") or ""
             if "macroenabled" in ctype.lower():
                 problems.add("macro-enabled")
+    return facts, sorted(problems)
+
+
+def _inspect_flat_opc(data, base, problems):
+    facts = {"format": "flat-opc", "container": "xml", "encrypted": False, "mainPart": None}
+    if "virus" in base or "eicar" in base or EICAR in data:
+        problems.add("virus-sample")
+    if len(data) > MAX_FILE_BYTES:
+        problems.add("too-large")
+    found = flat_opc_parts(data)
+    if found is None:
+        problems.add("format-not-read")
+        return facts, sorted(problems)
+    parts, main = found
+    facts["mainPart"] = main
+    ctype = (main or {}).get("contentType") or ""
+    if "macroenabled" in ctype.lower():
+        problems.add("macro-enabled")
+    has_word_parts = any(n.lower().startswith("/word/") for n, _, _ in parts)
+    if ctype not in WORD_MAIN_TYPES:
+        # A missing or damaged main part is kept when Word parts are present;
+        # any other main content type is not a Word document.
+        if main is not None and main.get("contentType") is not None or not has_word_parts:
+            problems.add("format-not-read")
+    for name, _, body in parts:
+        low = name.lower()
+        if low.rsplit("/", 1)[-1] == "vbaproject.bin":
+            problems.add("macro-enabled")
+        if low.startswith("/word/fonts/") or low.endswith(".odttf"):
+            problems.add("embedded-fonts")
+        if body and EICAR in body:
+            problems.add("virus-sample")
     return facts, sorted(problems)
 
 
