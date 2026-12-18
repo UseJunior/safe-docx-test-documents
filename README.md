@@ -1,14 +1,14 @@
 # safe-docx-test-documents
 
-SafeDocX tests its Word handling mostly against small documents built inside
+SafeDocx tests its Word handling mostly against small documents built inside
 its own tests. Those cannot show how the library behaves across everything real
 documents contain: nested tables, fields, content controls, footnotes, tracked
 changes of every kind, and unusual or damaged packaging. A large set of real
 documents is needed for that, and binary files of that size do not belong in
-the SafeDocX repository itself.
+the SafeDocx repository itself.
 
 This repository holds those documents and a manifest that describes each one.
-[SafeDocX](https://github.com/UseJunior/safe-docx) pins this repository by
+[SafeDocx](https://github.com/UseJunior/safe-docx) pins this repository by
 commit and verifies every file it uses by SHA-256 against `manifest.json`.
 
 ## Sources
@@ -24,7 +24,7 @@ Aspose Pty Ltd under the MIT License; the licence text is kept unchanged in
 Each file keeps its path from the source repository and is unmodified.
 
 Thank you to Aspose Pty Ltd for publishing these documents. A test set of this
-breadth is hard to build, and it lets SafeDocX test against real documents.
+breadth is hard to build, and it lets SafeDocx test against real documents.
 
 ## Layout
 
