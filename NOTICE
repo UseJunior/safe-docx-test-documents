@@ -1,0 +1,24 @@
+safe-docx-test-documents
+Copyright 2026 OM Innovation AI Inc. ("UseJunior"), a Delaware corporation
+
+The scripts, manifest.json, excluded.json and documentation in this repository
+are licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Imported files: sources/aspose-words-foss-dotnet/
+-------------------------------------------------------------------------------
+
+The Word and OpenDocument files under sources/aspose-words-foss-dotnet/TestData/
+and sources/aspose-words-foss-dotnet/TestGold/ are copied unmodified from
+Aspose.Words FOSS for .NET:
+
+  Repository: https://github.com/aspose-words-foss/Aspose.Words-FOSS-for-.NET
+  Commit:     5376f43fc14c9fa0a9786513e2379f318261b941
+
+  Copyright (c) 2026 Aspose Pty Ltd
+  Licensed under the MIT License; the full text is in
+  sources/aspose-words-foss-dotnet/LICENSE.
+
+Thank you to Aspose Pty Ltd for publishing these test documents under an open
+licence. A test set of this breadth is hard to build, and it lets SafeDocX test
+against real documents.

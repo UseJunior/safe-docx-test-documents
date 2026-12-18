@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/aspose-words-foss/Aspose.Words-FOSS-for-.NET",
+  "commit": "5376f43fc14c9fa0a9786513e2379f318261b941",
+  "license": "MIT",
+  "folders": [
+    "TestData",
+    "TestGold"
+  ],
+  "fileCount": 8241,
+  "listedExclusions": {
+    "TestData/Performance/CSharp Language Specification.docx": {
+      "reason": "third-party-content",
+      "note": "A specification written and published by Microsoft, not by Aspose."
+    },
+    "TestData/ImportTxt/Test24408.docx": {
+      "reason": "personal-data",
+      "note": "The whole content is one person's name."
+    },
+    "TestData/ImportTxt/Test24408.odt": {
+      "reason": "personal-data",
+      "note": "The whole content is one person's name."
+    }
+  }
+}
