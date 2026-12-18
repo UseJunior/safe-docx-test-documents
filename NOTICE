@@ -2,7 +2,7 @@ safe-docx-test-documents
 Copyright 2026 OM Innovation AI Inc. ("UseJunior"), a Delaware corporation
 
 The scripts, manifest.json, excluded.json and documentation in this repository
-are licensed under the Apache License, Version 2.0 (see LICENSE).
+are licensed under the MIT License (see LICENSE).
 
 -------------------------------------------------------------------------------
 Imported files: sources/aspose-words-foss-dotnet/

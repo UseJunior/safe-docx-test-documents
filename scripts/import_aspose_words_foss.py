@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 OM Innovation AI Inc. ("UseJunior")
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Import TestData/ and TestGold/ from a clone of Aspose.Words FOSS for .NET.
 
 Usage:

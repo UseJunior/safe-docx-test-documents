@@ -111,6 +111,8 @@ anything from the documents.
 
 ## Licence
 
-The documents keep their source licence (see each `sources/<name>/LICENSE`).
-Everything else in this repository is licensed under the Apache License 2.0;
-see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Everything in this repository is under the MIT License, with two copyright
+holders. The imported documents keep their source's licence and copyright
+notice (see each `sources/<name>/LICENSE`). The scripts, manifest and
+documentation are Copyright (c) 2026 OM Innovation AI Inc. ("UseJunior"); see
+[LICENSE](LICENSE) and [NOTICE](NOTICE).

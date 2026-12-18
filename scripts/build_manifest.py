@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 OM Innovation AI Inc. ("UseJunior")
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Build or check manifest.json from the files under sources/.
 
 Usage:
